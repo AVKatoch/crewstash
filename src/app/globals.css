@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* OKLCH Design Tokens — Light Mode Default (zinc) */
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.145 0 0);
+  --color-muted: oklch(0.967 0 0);
+  --color-muted-foreground: oklch(0.556 0 0);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.145 0 0);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.145 0 0);
+  --color-border: oklch(0.92 0 0);
+  --color-input: oklch(0.92 0 0);
+  --color-primary: oklch(0.205 0 0);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-secondary: oklch(0.967 0 0);
+  --color-secondary-foreground: oklch(0.205 0 0);
+  --color-accent: oklch(0.967 0 0);
+  --color-accent-foreground: oklch(0.205 0 0);
+  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-ring: oklch(0.556 0 0);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+}
+
+.dark {
+  --color-background: oklch(0.145 0 0);
+  --color-foreground: oklch(0.985 0 0);
+  --color-muted: oklch(0.269 0 0);
+  --color-muted-foreground: oklch(0.708 0 0);
+  --color-card: oklch(0.145 0 0);
+  --color-card-foreground: oklch(0.985 0 0);
+  --color-popover: oklch(0.145 0 0);
+  --color-popover-foreground: oklch(0.985 0 0);
+  --color-border: oklch(0.269 0 0);
+  --color-input: oklch(0.269 0 0);
+  --color-primary: oklch(0.985 0 0);
+  --color-primary-foreground: oklch(0.205 0 0);
+  --color-secondary: oklch(0.269 0 0);
+  --color-secondary-foreground: oklch(0.985 0 0);
+  --color-accent: oklch(0.269 0 0);
+  --color-accent-foreground: oklch(0.985 0 0);
+  --color-destructive: oklch(0.396 0.141 25.723);
+  --color-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing page (dark, one-off) tokens — scoped to the home page only. */
+/* Independent of the light/dark theme toggle above; delete this block */
+/* plus its usages in src/app/page.tsx to fully revert.                */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --color-landing-ink: #05070d;
+  --color-landing-panel: #0d121c;
+  --color-landing-border: rgba(148, 163, 184, 0.14);
+  --color-landing-border-strong: rgba(148, 163, 184, 0.26);
+  --color-landing-text-1: #f6f7fb;
+  --color-landing-text-2: #8b94a7;
+  --color-landing-text-3: #566073;
+  --color-mint-300: #8ff0c1;
+  --color-mint-500: #4ade80;
+  --color-mint-700: #1f7a4d;
+  --color-purple-400: #a78bfa;
+  --color-cyan-400: #22d3ee;
+  --color-gold-400: #f5b74a;
+  --color-landing-danger: #f87171;
+  --animate-landing-pulse: landing-pulse 1.8s ease-out infinite;
+}
+
+@keyframes landing-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-smooth {
+    scroll-behavior: auto;
+  }
+}

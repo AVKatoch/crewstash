@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tasklist)",
+      "Bash(wmic cpu *)",
+      "PowerShell($env:PROCESSOR_ARCHITECTURE; \\(Get-CimInstance Win32_Processor\\).Name)",
+      "Bash(docker info *)",
+      "Bash(npx supabase *)",
+      "Bash(netstat -ano)"
+    ]
+  }
+}
