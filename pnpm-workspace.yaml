@@ -1,4 +1,11 @@
 allowBuilds:
+  esbuild: true
   sharp: false
   supabase: true
   unrs-resolver: false
+  workerd: true
+
+# Required for @opennextjs/cloudflare: pnpm's default symlinked node_modules
+# layout breaks its esbuild-based bundling on Windows.
+nodeLinker: hoisted
+shamefullyHoist: true
