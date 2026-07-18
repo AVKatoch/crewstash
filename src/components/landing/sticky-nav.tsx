@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cn } from "~/lib/utils";
 
@@ -65,12 +66,12 @@ export function StickyNav() {
             Pricing
           </a>
         </div>
-        <a
-          href="#waitlist"
+        <Link
+          href="/signup"
           className="inline-flex items-center justify-center rounded-lg bg-mint-500 px-4 py-2 text-sm font-semibold text-[#04140c] shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_8px_24px_-8px_rgba(74,222,128,0.55)] transition-transform hover:-translate-y-px hover:scale-[1.02]"
         >
           Get started
-        </a>
+        </Link>
       </div>
     </nav>
   );
