@@ -1,25 +1,33 @@
 @import "tailwindcss";
 
-@theme inline {
-  /* OKLCH Design Tokens — Light Mode Default (zinc) */
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.145 0 0);
-  --color-muted: oklch(0.967 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
+/* Plain @theme (not "inline") is required here: it makes Tailwind emit
+   utilities like `.bg-primary { background-color: var(--color-primary) }`
+   instead of baking in the literal light-mode value, which is what let the
+   .dark overrides below actually take effect at runtime — with `inline`,
+   every utility was silently locked to the light-mode color regardless of
+   the .dark class or OS preference. */
+@theme {
+  /* crewstash brand tokens — Light Mode. Mint (matching the landing page's
+     accent) drives primary/ring instead of plain grayscale; surfaces get a
+     faint warm-green tint instead of stark white. */
+  --color-background: oklch(0.99 0.004 145);
+  --color-foreground: oklch(0.17 0.014 250);
+  --color-muted: oklch(0.965 0.012 150);
+  --color-muted-foreground: oklch(0.5 0.02 240);
   --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.145 0 0);
+  --color-card-foreground: oklch(0.17 0.014 250);
   --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.145 0 0);
-  --color-border: oklch(0.92 0 0);
-  --color-input: oklch(0.92 0 0);
-  --color-primary: oklch(0.205 0 0);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.967 0 0);
-  --color-secondary-foreground: oklch(0.205 0 0);
-  --color-accent: oklch(0.967 0 0);
-  --color-accent-foreground: oklch(0.205 0 0);
+  --color-popover-foreground: oklch(0.17 0.014 250);
+  --color-border: oklch(0.9 0.012 150);
+  --color-input: oklch(0.9 0.012 150);
+  --color-primary: #16a34a;
+  --color-primary-foreground: oklch(0.99 0 0);
+  --color-secondary: oklch(0.955 0.012 150);
+  --color-secondary-foreground: oklch(0.17 0.014 250);
+  --color-accent: oklch(0.94 0.03 152);
+  --color-accent-foreground: oklch(0.17 0.014 250);
   --color-destructive: oklch(0.577 0.245 27.325);
-  --color-ring: oklch(0.556 0 0);
+  --color-ring: #16a34a;
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
@@ -27,24 +35,27 @@
 }
 
 .dark {
-  --color-background: oklch(0.145 0 0);
-  --color-foreground: oklch(0.985 0 0);
-  --color-muted: oklch(0.269 0 0);
-  --color-muted-foreground: oklch(0.708 0 0);
-  --color-card: oklch(0.145 0 0);
-  --color-card-foreground: oklch(0.985 0 0);
-  --color-popover: oklch(0.145 0 0);
-  --color-popover-foreground: oklch(0.985 0 0);
-  --color-border: oklch(0.269 0 0);
-  --color-input: oklch(0.269 0 0);
-  --color-primary: oklch(0.985 0 0);
-  --color-primary-foreground: oklch(0.205 0 0);
-  --color-secondary: oklch(0.269 0 0);
-  --color-secondary-foreground: oklch(0.985 0 0);
-  --color-accent: oklch(0.269 0 0);
-  --color-accent-foreground: oklch(0.985 0 0);
+  /* Same brand tokens — Dark Mode. Background sits close to the landing
+     page's near-black ink for consistency, without going as extreme so app
+     content stays comfortable to read. */
+  --color-background: #0b0f16;
+  --color-foreground: #f5f7fa;
+  --color-muted: #171c26;
+  --color-muted-foreground: #94a1b8;
+  --color-card: #10141d;
+  --color-card-foreground: #f5f7fa;
+  --color-popover: #10141d;
+  --color-popover-foreground: #f5f7fa;
+  --color-border: rgba(148, 163, 184, 0.16);
+  --color-input: rgba(148, 163, 184, 0.2);
+  --color-primary: #4ade80;
+  --color-primary-foreground: #04140c;
+  --color-secondary: #171c26;
+  --color-secondary-foreground: #f5f7fa;
+  --color-accent: #1b2230;
+  --color-accent-foreground: #f5f7fa;
   --color-destructive: oklch(0.396 0.141 25.723);
-  --color-ring: oklch(0.556 0 0);
+  --color-ring: #4ade80;
 }
 
 @layer base {

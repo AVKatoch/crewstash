@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 import { type SignupState, signUp } from "~/app/signup/signup-action";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -11,11 +12,24 @@ const initialState: SignupState = { status: "idle" };
 
 export function SignupForm() {
   const [state, formAction, isPending] = useActionState(signUp, initialState);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state.status !== "check-email") return;
+    const channel = new BroadcastChannel("crewstash-auth");
+    channel.onmessage = (event) => {
+      if (event.data?.type === "email-confirmed") {
+        router.push("/onboarding");
+      }
+    };
+    return () => channel.close();
+  }, [state.status, router]);
 
   if (state.status === "check-email") {
     return (
       <div className="rounded-md border border-border bg-muted/50 p-4 text-sm text-foreground">
-        Check your email to confirm your account, then sign in.
+        Check your email to confirm your account — this page will move on by
+        itself once you do.
       </div>
     );
   }
