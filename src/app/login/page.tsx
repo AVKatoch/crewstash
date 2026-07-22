@@ -19,7 +19,7 @@ export default async function LoginPage({
           Welcome back
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
-          Sign in to your crewstash account.
+          Sign in to your Crewstash account.
         </p>
         {error === "confirm_failed" && (
           <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">

@@ -1,0 +1,31 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getStripe, stripeConfigured } from "~/lib/stripe";
+import { getUser } from "~/lib/supabase/auth";
+import { createClient } from "~/lib/supabase/server";
+
+export async function cancelSubscription() {
+  const user = await getUser();
+  if (!user) return;
+  if (!stripeConfigured()) return;
+
+  const supabase = await createClient();
+  const { data: sub } = await supabase
+    .from("subscriptions")
+    .select("stripe_subscription_id")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+
+  if (!sub?.stripe_subscription_id) return;
+
+  const stripe = getStripe();
+  await stripe.subscriptions.cancel(sub.stripe_subscription_id);
+
+  await supabase
+    .from("subscriptions")
+    .update({ status: "canceled", updated_at: new Date().toISOString() })
+    .eq("owner_id", user.id);
+
+  revalidatePath("/dashboard", "layout");
+}

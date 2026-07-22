@@ -35,7 +35,7 @@ export function ConfirmSuccessContent() {
           You&apos;re all set
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
-          Your email is verified. If you still have another crewstash tab open,
+          Your email is verified. If you still have another Crewstash tab open,
           it should move on by itself — or continue here.
         </p>
         <Link

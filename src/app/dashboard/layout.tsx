@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { SignOutButton } from "~/components/dashboard/sign-out-button";
-import { getUserStartup } from "~/lib/startup";
+import { DashboardShell } from "~/components/dashboard/dashboard-shell";
+import { isAdmin } from "~/lib/admin";
+import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 
 export default async function DashboardLayout({
@@ -11,18 +12,22 @@ export default async function DashboardLayout({
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const startup = await getUserStartup(user.id);
-  if (!startup) redirect("/onboarding");
+  const access = await getAccessibleStartup(user.id, user.email);
+  if (!access) redirect("/onboarding");
+
+  const { startup, role } = access;
+  if (role === "owner" && !startup.viability_verdict) {
+    redirect("/onboarding/assessment");
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex h-14 items-center justify-between border-b border-border px-6">
-        <span className="font-semibold tracking-tight text-foreground">
-          crewstash
-        </span>
-        <SignOutButton />
-      </header>
+    <DashboardShell
+      startupName={startup.name}
+      userEmail={user.email ?? ""}
+      isAdmin={isAdmin(user.email)}
+      role={role}
+    >
       {children}
-    </div>
+    </DashboardShell>
   );
 }

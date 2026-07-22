@@ -15,18 +15,20 @@
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.112.1",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.2",
     "@t3-oss/env-nextjs": "^0.13.11",
+    "ai": "^7.0.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "next": "16.2.10",
     "next-themes": "^0.4.6",
+    "postprocessing": "^6.39.2",
     "radix-ui": "^1.6.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "resend": "^6.17.2",
+    "stripe": "^22.3.2",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3"
   },

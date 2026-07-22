@@ -11,22 +11,22 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   {
-    title: "Signal, not opinions",
+    title: "Set your capital, see your runway",
     description:
-      "Log real interviews, waitlist signups, and pre-orders instead of relying on gut feeling or flattery from friends and family.",
-    icon: <PulseIcon />,
+      "Enter how much you're investing in your startup and Crewstash instantly shows how many months it lasts — no spreadsheet required.",
+    icon: <BankIcon />,
   },
   {
-    title: "One score, no guesswork",
+    title: "Categories drive the math",
     description:
-      "A single weighted validation score across demand, willingness to pay, and problem urgency — so you know exactly where an idea stands, at a glance.",
-    icon: <TargetIcon />,
+      "Break spend and revenue into categories once, and every projection — burn, runway, confidence — recalculates automatically as they change.",
+    icon: <LayersIcon />,
   },
   {
-    title: "Built for iteration",
+    title: "Save scenarios, compare instantly",
     description:
-      "Track multiple ideas side by side and see which one earns real traction before you commit months of build time to the wrong one.",
-    icon: <RefreshIcon />,
+      "Name a hiring freeze or a marketing cut, layer it on top of your real numbers, and see exactly how many extra months of runway it buys you.",
+    icon: <ChartIcon />,
   },
 ];
 
@@ -70,22 +70,22 @@ function FeatureCard({ feature }: { feature: Feature }) {
     <div
       ref={ref}
       className={cn(
-        "rounded-2xl border border-landing-border bg-landing-panel p-6 transition-all duration-500 hover:border-landing-border-strong hover:bg-[#111726]",
+        "rounded-2xl border border-border bg-card p-6 transition-all duration-500 hover:border-primary/30",
         visible ? "translate-y-0 opacity-100" : "translate-y-3.5 opacity-0",
       )}
     >
-      <div className="mb-4.5 flex size-[42px] items-center justify-center rounded-[11px] border border-mint-500/22 bg-mint-500/10 text-mint-300">
+      <div className="mb-4.5 flex size-[42px] items-center justify-center rounded-[11px] border border-primary/25 bg-primary/10 text-primary">
         {feature.icon}
       </div>
-      <h3 className="mb-2.5 font-bold text-landing-text-1">{feature.title}</h3>
-      <p className="text-sm leading-relaxed text-landing-text-2">
+      <h3 className="mb-2.5 font-bold text-foreground">{feature.title}</h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">
         {feature.description}
       </p>
     </div>
   );
 }
 
-function PulseIcon() {
+function BankIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -97,12 +97,14 @@ function PulseIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M3 12h4l3-8 4 16 3-8h4" />
+      <path d="M3 10 12 4l9 6" />
+      <path d="M5 10v9M9 10v9M15 10v9M19 10v9" />
+      <path d="M3 19h18" />
     </svg>
   );
 }
 
-function TargetIcon() {
+function LayersIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -114,14 +116,14 @@ function TargetIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
+      <path d="m12 3 8 4-8 4-8-4z" />
+      <path d="m4 12 8 4 8-4" />
+      <path d="m4 16 8 4 8-4" />
     </svg>
   );
 }
 
-function RefreshIcon() {
+function ChartIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -133,10 +135,7 @@ function RefreshIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-      <path d="M21 3v5h-5" />
-      <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-      <path d="M3 21v-5h5" />
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
     </svg>
   );
 }

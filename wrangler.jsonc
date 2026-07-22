@@ -1,9 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "crewstash",
-  "main": ".open-next/worker.js",
+  "main": "workers/entry.js",
   "compatibility_date": "2026-07-01",
   "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": ["0 14 * * 1"]
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

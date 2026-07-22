@@ -6,7 +6,8 @@
       "PowerShell($env:PROCESSOR_ARCHITECTURE; \\(Get-CimInstance Win32_Processor\\).Name)",
       "Bash(docker info *)",
       "Bash(npx supabase *)",
-      "Bash(netstat -ano)"
+      "Bash(netstat -ano)",
+      "WebFetch(domain:www.youtube.com)"
     ]
   }
 }

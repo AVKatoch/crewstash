@@ -7,73 +7,66 @@ import { cn } from "~/lib/utils";
 interface ChecklistItem {
   id: string;
   title: string;
-  detail: string | null;
   completed: boolean;
-  source: "ai" | "fallback";
 }
 
-export function Checklist({ items }: { items: ChecklistItem[] }) {
+export function Checklist({
+  items,
+  readOnly = false,
+}: {
+  items: ChecklistItem[];
+  readOnly?: boolean;
+}) {
+  const [optimisticItems, setOptimisticItems] = useOptimistic(items);
   const [, startTransition] = useTransition();
-  const [optimisticItems, setOptimisticItems] = useOptimistic(
-    items,
-    (state, updated: { id: string; completed: boolean }) =>
-      state.map((item) =>
-        item.id === updated.id
-          ? { ...item, completed: updated.completed }
-          : item,
-      ),
-  );
 
-  const source = items[0]?.source;
+  if (items.length === 0) return null;
 
-  function handleToggle(id: string, completed: boolean) {
+  const completedCount = optimisticItems.filter((i) => i.completed).length;
+
+  function toggle(item: ChecklistItem) {
+    if (readOnly) return;
     startTransition(async () => {
-      setOptimisticItems({ id, completed });
-      await toggleChecklistItem(id, completed);
+      setOptimisticItems((prev) =>
+        prev.map((i) =>
+          i.id === item.id ? { ...i, completed: !i.completed } : i,
+        ),
+      );
+      await toggleChecklistItem(item.id, !item.completed);
     });
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border p-5">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-foreground">Your setup checklist</h2>
-        {source && (
-          <span className="text-xs text-muted-foreground">
-            {source === "ai" ? "Personalized by AI" : "Starter checklist"}
-          </span>
-        )}
+        <h2 className="font-semibold text-foreground">What to do next</h2>
+        <span className="text-xs text-muted-foreground">
+          {completedCount}/{optimisticItems.length} done
+        </span>
       </div>
-      {optimisticItems.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No checklist yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {optimisticItems.map((item) => (
-            <li key={item.id} className="flex items-start gap-3">
+      <ul className="flex flex-col gap-1.5">
+        {optimisticItems.map((item) => (
+          <li key={item.id}>
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-md px-1 py-1.5 hover:bg-accent">
               <input
                 type="checkbox"
                 checked={item.completed}
-                onChange={(e) => handleToggle(item.id, e.target.checked)}
-                className="mt-1 size-4 shrink-0 accent-primary"
+                onChange={() => toggle(item)}
+                disabled={readOnly}
+                className="mt-0.5 size-4 accent-primary"
               />
-              <div>
-                <p
-                  className={cn(
-                    "text-sm",
-                    item.completed
-                      ? "text-muted-foreground line-through"
-                      : "text-foreground",
-                  )}
-                >
-                  {item.title}
-                </p>
-                {item.detail && (
-                  <p className="text-xs text-muted-foreground">{item.detail}</p>
+              <span
+                className={cn(
+                  "text-sm text-foreground",
+                  item.completed && "text-muted-foreground line-through",
                 )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+              >
+                {item.title}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

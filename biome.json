@@ -4,6 +4,7 @@
     "includes": [
       "**",
       "!.next",
+      "!.next-agent-preview",
       "!.agents",
       "!.claude/worktrees",
       "!.open-next",
