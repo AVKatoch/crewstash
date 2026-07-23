@@ -9,18 +9,22 @@
     "format": "biome format --write .",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "preinstall": "npx only-allow pnpm",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.98",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.2",
     "@t3-oss/env-nextjs": "^0.13.11",
     "ai": "^7.0.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^12.42.2",
     "next": "16.2.11",
     "next-themes": "^0.4.6",
     "postprocessing": "^6.39.2",
@@ -43,6 +47,7 @@
     "supabase": "^2.109.1",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vitest": "^4.1.10",
     "wrangler": "^4.110.0"
   },
   "packageManager": "pnpm@11.12.0"

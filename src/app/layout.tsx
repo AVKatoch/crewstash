@@ -10,9 +10,25 @@ const urbanist = Urbanist({
   variable: "--font-heading",
 });
 
+const TITLE = "Crewstash — Cash runway, tracked live";
+const DESCRIPTION = "Know your startup's cash runway before it runs out.";
+
 export const metadata: Metadata = {
-  title: "Crewstash",
-  description: "Know your startup's cash runway before it runs out.",
+  metadataBase: new URL("https://trycrewstash.com"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://trycrewstash.com",
+    siteName: "Crewstash",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { FeatureGrid } from "~/components/landing/feature-grid";
 import { HeroCopy } from "~/components/landing/hero-copy";
 import { KineticLine } from "~/components/landing/kinetic-line";
-import { LogoTicker } from "~/components/landing/logo-ticker";
 import { RunwayDemoWidget } from "~/components/landing/runway-demo-widget";
 import { RunwayOrbit } from "~/components/landing/runway-orbit";
 import { StickyNav } from "~/components/landing/sticky-nav";
@@ -69,15 +68,6 @@ export default function Home() {
             </p>
           </div>
           <FeatureGrid />
-        </div>
-      </section>
-
-      <section className="px-5 py-10 sm:px-8">
-        <div className="mx-auto max-w-[1180px]">
-          <p className="mb-6 text-center text-xs tracking-wide text-muted-foreground uppercase">
-            Trusted by founders backed by
-          </p>
-          <LogoTicker />
         </div>
       </section>
 
