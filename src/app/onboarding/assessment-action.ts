@@ -4,6 +4,7 @@ import { generateObject } from "ai";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { aiGatewayConfigured, GATEWAY_MODEL } from "~/lib/ai-gateway";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getUserStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
@@ -73,6 +74,17 @@ export async function submitAssessment(
   );
   if (!parsed.success) {
     return { status: "error", message: "Something went wrong. Try again." };
+  }
+
+  const { allowed } = await checkRateLimit(
+    `assessment:${user.id}`,
+    RATE_LIMITS.ai,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many attempts. Try again in a few minutes.",
+    };
   }
 
   const assessment = await generateAssessment(

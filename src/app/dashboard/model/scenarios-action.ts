@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { signedMoney } from "~/lib/validation";
 
 export type ScenarioActionState =
   | { status: "idle" }
@@ -32,6 +34,17 @@ export async function createScenario(
     return { status: "error", message: "Give the scenario a name." };
   }
 
+  const { allowed } = await checkRateLimit(
+    `scenarios:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many changes. Try again in a few minutes.",
+    };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.from("scenarios").insert({
     startup_id: startup.id,
@@ -47,9 +60,24 @@ export async function createScenario(
 export async function deleteScenario(scenarioId: string) {
   const user = await getUser();
   if (!user) return;
+  const parsedId = z.string().uuid().safeParse(scenarioId);
+  if (!parsedId.success) return;
+
+  const access = await getAccessibleStartup(user.id, user.email);
+  if (!access || access.role === "viewer") return;
+
+  const { allowed } = await checkRateLimit(
+    `scenarios:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) return;
 
   const supabase = await createClient();
-  await supabase.from("scenarios").delete().eq("id", scenarioId);
+  await supabase
+    .from("scenarios")
+    .delete()
+    .eq("id", parsedId.data)
+    .eq("owner_id", access.startup.owner_id);
 
   revalidatePath("/dashboard", "layout");
 }
@@ -58,7 +86,7 @@ const addAdjustmentSchema = z.object({
   scenarioId: z.string().uuid(),
   categoryId: z.string().uuid(),
   adjustmentType: z.enum(["remove", "percent", "flat_delta"]),
-  value: z.coerce.number(),
+  value: signedMoney(),
 });
 
 export async function addAdjustment(
@@ -83,7 +111,41 @@ export async function addAdjustment(
     return { status: "error", message: "Pick a category and adjustment." };
   }
 
+  const { allowed } = await checkRateLimit(
+    `scenarios:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many changes. Try again in a few minutes.",
+    };
+  }
+
   const supabase = await createClient();
+
+  // Belt-and-suspenders on top of RLS (which already scopes inserts to
+  // owner_id = auth.uid()): confirm the scenario and category actually
+  // belong to this startup before linking them, rather than trusting IDs
+  // submitted from the client.
+  const [{ data: scenario }, { data: category }] = await Promise.all([
+    supabase
+      .from("scenarios")
+      .select("id")
+      .eq("id", parsed.data.scenarioId)
+      .eq("owner_id", access.startup.owner_id)
+      .maybeSingle(),
+    supabase
+      .from("spend_categories")
+      .select("id")
+      .eq("id", parsed.data.categoryId)
+      .eq("startup_id", access.startup.id)
+      .maybeSingle(),
+  ]);
+  if (!scenario || !category) {
+    return { status: "error", message: "Pick a category and adjustment." };
+  }
+
   const { error } = await supabase.from("scenario_adjustments").insert({
     scenario_id: parsed.data.scenarioId,
     owner_id: access.startup.owner_id,
@@ -100,9 +162,24 @@ export async function addAdjustment(
 export async function removeAdjustment(adjustmentId: string) {
   const user = await getUser();
   if (!user) return;
+  const parsedId = z.string().uuid().safeParse(adjustmentId);
+  if (!parsedId.success) return;
+
+  const access = await getAccessibleStartup(user.id, user.email);
+  if (!access || access.role === "viewer") return;
+
+  const { allowed } = await checkRateLimit(
+    `scenarios:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) return;
 
   const supabase = await createClient();
-  await supabase.from("scenario_adjustments").delete().eq("id", adjustmentId);
+  await supabase
+    .from("scenario_adjustments")
+    .delete()
+    .eq("id", parsedId.data)
+    .eq("owner_id", access.startup.owner_id);
 
   revalidatePath("/dashboard", "layout");
 }

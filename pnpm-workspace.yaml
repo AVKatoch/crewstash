@@ -5,6 +5,10 @@ allowBuilds:
   unrs-resolver: false
   workerd: true
 
+overrides:
+  sharp: ">=0.35.0"
+  postcss: ">=8.5.10"
+
 # Required for @opennextjs/cloudflare: pnpm's default symlinked node_modules
 # layout breaks its esbuild-based bundling on Windows.
 nodeLinker: hoisted

@@ -2,18 +2,20 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { money } from "~/lib/validation";
 
 const categorySchema = z.object({
   name: z.string().min(1).max(60),
-  monthlyAmount: z.coerce.number().min(0),
+  monthlyAmount: money(),
 });
 
 const schema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().min(1).max(2000),
-  cashBalance: z.coerce.number().min(0),
+  cashBalance: money(),
   categories: z.array(categorySchema).max(20),
 });
 
@@ -28,9 +30,13 @@ export async function createStartup(
   const user = await getUser();
   if (!user) redirect("/login");
 
+  const categoriesField = String(formData.get("categories") ?? "[]");
+  if (categoriesField.length > 20_000) {
+    return { status: "error", message: "Something went wrong. Try again." };
+  }
   let categoriesRaw: unknown;
   try {
-    categoriesRaw = JSON.parse(String(formData.get("categories") ?? "[]"));
+    categoriesRaw = JSON.parse(categoriesField);
   } catch {
     return { status: "error", message: "Something went wrong. Try again." };
   }
@@ -46,6 +52,17 @@ export async function createStartup(
     return {
       status: "error",
       message: "Check that every field is filled in correctly.",
+    };
+  }
+
+  const { allowed } = await checkRateLimit(
+    `onboarding:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many attempts. Try again in a few minutes.",
     };
   }
 

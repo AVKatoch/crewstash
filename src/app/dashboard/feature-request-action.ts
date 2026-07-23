@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { notifyFeatureRequest } from "~/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
@@ -25,6 +26,17 @@ export async function submitFeatureRequest(
   const parsed = schema.safeParse({ message: formData.get("message") });
   if (!parsed.success) {
     return { status: "error", message: "Write a bit more detail." };
+  }
+
+  const { allowed } = await checkRateLimit(
+    `feature-request:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many requests. Try again in a few minutes.",
+    };
   }
 
   const access = await getAccessibleStartup(user.id, user.email);

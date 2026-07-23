@@ -3,10 +3,10 @@
 import { generateText } from "ai";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { aiGatewayConfigured, GATEWAY_MODEL } from "~/lib/ai-gateway";
 import { getDashboardData } from "~/lib/dashboard-data";
 import { checkLowRunwayAndNotify } from "~/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import {
   computeBurn,
   computeConfidence,
@@ -15,6 +15,7 @@ import {
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { money } from "~/lib/validation";
 
 function fallbackInsight(
   runwayMonths: number | null,
@@ -66,7 +67,7 @@ async function generateInsight(
   }
 }
 
-const amountSchema = z.coerce.number().min(0);
+const amountSchema = money();
 
 /**
  * Called from the interactive simulate slider once a founder settles on an
@@ -84,6 +85,12 @@ export async function commitSimulatedCapital(rawAmount: number) {
   const parsedAmount = amountSchema.safeParse(rawAmount);
   if (!parsedAmount.success) return;
   const amount = parsedAmount.data;
+
+  const { allowed } = await checkRateLimit(
+    `run-simulation:${user.id}`,
+    RATE_LIMITS.ai,
+  );
+  if (!allowed) return;
 
   const supabase = await createClient();
   const { error } = await supabase

@@ -2,11 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { checkRateLimit, getClientIp, RATE_LIMITS } from "~/lib/rate-limit";
 import { createClient } from "~/lib/supabase/server";
 
 const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().trim().toLowerCase().email().max(254),
+  password: z.string().min(6).max(200),
 });
 
 export type SignupState =
@@ -27,6 +28,15 @@ export async function signUp(
     return {
       status: "error",
       message: "Enter a valid email and a password of at least 6 characters.",
+    };
+  }
+
+  const ip = await getClientIp();
+  const { allowed } = await checkRateLimit(`signup:${ip}`, RATE_LIMITS.auth);
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many attempts. Try again in a few minutes.",
     };
   }
 

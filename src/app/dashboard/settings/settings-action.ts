@@ -3,15 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { checkLowRunwayAndNotify } from "~/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { computeBurn, computeRunwayMonths } from "~/lib/runway";
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { money } from "~/lib/validation";
 
 const schema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().min(1).max(2000),
-  cashBalance: z.coerce.number().min(0),
+  cashBalance: money(),
   industry: z.string().max(80).optional(),
   fundingStage: z.string().max(40).optional(),
   fiscalStartMonth: z.coerce.number().int().min(1).max(12),
@@ -58,6 +60,17 @@ export async function updateStartup(
 
   if (!parsed.success) {
     return { status: "error", message: "Check the fields and try again." };
+  }
+
+  const { allowed } = await checkRateLimit(
+    `settings:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many changes. Try again in a few minutes.",
+    };
   }
 
   const supabase = await createClient();

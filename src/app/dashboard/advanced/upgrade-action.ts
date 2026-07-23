@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "~/env";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getStripe, periodEndOf, stripeConfigured } from "~/lib/stripe";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
@@ -18,6 +19,12 @@ export async function startCheckout() {
   const user = await getUser();
   if (!user?.email) redirect("/login");
   if (!stripeConfigured()) redirect("/dashboard/advanced?checkout=unavailable");
+
+  const { allowed } = await checkRateLimit(
+    `checkout:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) redirect("/dashboard/advanced?checkout=unavailable");
 
   const stripe = getStripe();
   const supabase = await createClient();

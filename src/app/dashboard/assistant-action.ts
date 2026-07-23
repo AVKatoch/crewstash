@@ -1,8 +1,10 @@
 "use server";
 
 import { generateText } from "ai";
+import { z } from "zod";
 import { aiGatewayConfigured, GATEWAY_MODEL } from "~/lib/ai-gateway";
 import { getDashboardData } from "~/lib/dashboard-data";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 
@@ -16,6 +18,18 @@ const FALLBACK_REPLY =
   "Model page for your current runway and burn breakdown, or add planned " +
   "spend categories so the simulation has more to work with.";
 
+const RATE_LIMITED_REPLY =
+  "You've sent a lot of messages in a short time — give it a minute and try again.";
+
+const messageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  text: z.string().max(4000),
+});
+const requestSchema = z.object({
+  history: z.array(messageSchema).max(20),
+  message: z.string().min(1).max(2000),
+});
+
 export async function askAssistant(
   history: AssistantMessage[],
   message: string,
@@ -23,11 +37,20 @@ export async function askAssistant(
   const user = await getUser();
   if (!user) return FALLBACK_REPLY;
 
+  const parsed = requestSchema.safeParse({ history, message });
+  if (!parsed.success) return FALLBACK_REPLY;
+
   const access = await getAccessibleStartup(user.id, user.email);
   if (!access) return FALLBACK_REPLY;
   const { startup } = access;
 
   if (!aiGatewayConfigured()) return FALLBACK_REPLY;
+
+  const { allowed } = await checkRateLimit(
+    `assistant:${user.id}`,
+    RATE_LIMITS.ai,
+  );
+  if (!allowed) return RATE_LIMITED_REPLY;
 
   try {
     const { burn, runwayMonths, confidence, categories } =

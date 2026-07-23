@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getStripe, stripeConfigured } from "~/lib/stripe";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
@@ -9,6 +10,12 @@ export async function cancelSubscription() {
   const user = await getUser();
   if (!user) return;
   if (!stripeConfigured()) return;
+
+  const { allowed } = await checkRateLimit(
+    `billing:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) return;
 
   const supabase = await createClient();
   const { data: sub } = await supabase

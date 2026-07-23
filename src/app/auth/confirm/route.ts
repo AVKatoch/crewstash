@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, getClientIp, RATE_LIMITS } from "~/lib/rate-limit";
 import { createClient } from "~/lib/supabase/server";
 
 const SUPPORTED_TYPES = new Set(["signup", "email", "recovery", "invite"]);
@@ -9,7 +10,13 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type");
   const next = searchParams.get("next") ?? "/onboarding";
 
-  if (tokenHash && type && SUPPORTED_TYPES.has(type)) {
+  const ip = await getClientIp();
+  const { allowed } = await checkRateLimit(
+    `auth-confirm:${ip}`,
+    RATE_LIMITS.auth,
+  );
+
+  if (allowed && tokenHash && type && SUPPORTED_TYPES.has(type)) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({
       type: type as "signup" | "email" | "recovery" | "invite",

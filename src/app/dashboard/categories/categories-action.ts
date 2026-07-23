@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { checkLowRunwayAndNotify } from "~/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { computeBurn, computeRunwayMonths } from "~/lib/runway";
 import { getAccessibleStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { money } from "~/lib/validation";
 
 export type CategoryActionState =
   | { status: "idle" }
@@ -14,7 +16,7 @@ export type CategoryActionState =
 
 const addSchema = z.object({
   name: z.string().min(1).max(60),
-  monthlyAmount: z.coerce.number().min(0),
+  monthlyAmount: money(),
   kind: z.enum(["spend", "revenue"]),
 });
 
@@ -57,6 +59,17 @@ export async function addCategory(
     return { status: "error", message: "Enter a name and a monthly amount." };
   }
 
+  const { allowed } = await checkRateLimit(
+    `categories:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many changes. Try again in a few minutes.",
+    };
+  }
+
   const supabase = await createClient();
   const { count } = await supabase
     .from("spend_categories")
@@ -87,7 +100,7 @@ export async function addCategory(
 
 const updateSchema = z.object({
   id: z.string().uuid(),
-  monthlyAmount: z.coerce.number().min(0),
+  monthlyAmount: money(),
 });
 
 export async function updateCategoryAmount(
@@ -109,6 +122,17 @@ export async function updateCategoryAmount(
   });
   if (!parsed.success) return { status: "error", message: "Invalid amount." };
 
+  const { allowed } = await checkRateLimit(
+    `categories:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) {
+    return {
+      status: "error",
+      message: "Too many changes. Try again in a few minutes.",
+    };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("spend_categories")
@@ -125,15 +149,23 @@ export async function updateCategoryAmount(
 export async function removeCategory(categoryId: string) {
   const user = await getUser();
   if (!user) return;
+  const parsedId = z.string().uuid().safeParse(categoryId);
+  if (!parsedId.success) return;
   const access = await getAccessibleStartup(user.id, user.email);
   if (!access || access.role === "viewer") return;
   const { startup } = access;
+
+  const { allowed } = await checkRateLimit(
+    `categories:${user.id}`,
+    RATE_LIMITS.mutation,
+  );
+  if (!allowed) return;
 
   const supabase = await createClient();
   await supabase
     .from("spend_categories")
     .delete()
-    .eq("id", categoryId)
+    .eq("id", parsedId.data)
     .eq("startup_id", startup.id);
 
   await recheckRunway(startup.id, startup.cash_balance);
