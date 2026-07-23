@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { FeatureGrid } from "~/components/landing/feature-grid";
 import { HeroCopy } from "~/components/landing/hero-copy";
-import { KineticLine } from "~/components/landing/kinetic-line";
 import { RunwayDemoWidget } from "~/components/landing/runway-demo-widget";
 import { RunwayOrbit } from "~/components/landing/runway-orbit";
 import { StickyNav } from "~/components/landing/sticky-nav";
@@ -30,12 +29,6 @@ export default function Home() {
           <RunwayOrbit />
         </div>
       </header>
-
-      <section className="px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-[1180px] justify-center">
-          <KineticLine />
-        </div>
-      </section>
 
       <section id="widget" className="px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-[1180px]">
