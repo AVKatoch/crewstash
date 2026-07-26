@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Urbanist } from "next/font/google";
+import { PostHogProvider } from "~/components/analytics/posthog-provider";
 import { ThemeProvider } from "./theme-provider";
 import "./globals.css";
 
@@ -39,6 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} ${urbanist.variable}`}>
+        <PostHogProvider />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
