@@ -7,6 +7,7 @@ import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
 import { getStripe, periodEndOf, stripeConfigured } from "~/lib/stripe";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
+import { createServiceClient } from "~/lib/supabase/service";
 
 async function siteOrigin() {
   const h = await headers();
@@ -42,7 +43,7 @@ export async function startCheckout() {
       metadata: { supabase_user_id: user.id },
     });
     customerId = customer.id;
-    await supabase.from("subscriptions").upsert(
+    await createServiceClient().from("subscriptions").upsert(
       {
         owner_id: user.id,
         stripe_customer_id: customerId,
@@ -84,8 +85,7 @@ export async function confirmCheckout(sessionId: string) {
   const subscription = session.subscription;
   if (!subscription || typeof subscription === "string") return;
 
-  const supabase = await createClient();
-  await supabase
+  await createServiceClient()
     .from("subscriptions")
     .update({
       stripe_subscription_id: subscription.id,
