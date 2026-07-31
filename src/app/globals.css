@@ -78,22 +78,6 @@
   font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Spinner shown by SplineScene's Suspense fallback while the 3D runtime loads. */
-.loader {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-primary);
-  animation: loader-spin 0.8s linear infinite;
-}
-@keyframes loader-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .scroll-smooth {
     scroll-behavior: auto;
