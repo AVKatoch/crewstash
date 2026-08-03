@@ -28,7 +28,7 @@ const INITIAL_CATEGORIES: SpendCategory[] = [
   },
   {
     id: "subs",
-    name: "Subscription revenue",
+    name: "Subscriptions",
     monthly_amount: 4000,
     position: 2,
     kind: "revenue",

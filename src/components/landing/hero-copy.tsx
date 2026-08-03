@@ -11,25 +11,25 @@ const SPLIT_AT = 42;
 
 const STATS = [
   {
-    end: 50,
+    end: 0,
     prefix: "$",
-    suffix: "M+",
+    suffix: "",
     decimals: 0,
-    label: "tracked in capital",
+    label: "to start, no card required",
   },
   {
-    end: 18.4,
+    end: 3,
     prefix: "",
-    suffix: " mo",
-    decimals: 1,
-    label: "avg. runway visibility",
+    suffix: "",
+    decimals: 0,
+    label: "scenario modes, compared instantly",
   },
   {
-    end: 2,
-    prefix: "",
-    suffix: " min",
+    end: 12,
+    prefix: "$",
+    suffix: "/mo",
     decimals: 0,
-    label: "to first runway number",
+    label: "for the full Pro picture",
   },
 ];
 

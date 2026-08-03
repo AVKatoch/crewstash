@@ -1,7 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 interface Avatar {
   emoji: string;
   angle: number;
@@ -55,24 +51,6 @@ const GLOW: Record<Avatar["glow"], string> = {
 };
 
 export function RunwayOrbit() {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      const dur = 1600;
-      let startT: number | null = null;
-      function tick(ts: number) {
-        if (startT === null) startT = ts;
-        const p = Math.min(1, (ts - startT) / dur);
-        const eased = 1 - (1 - p) ** 3;
-        setCount(Math.round(eased * 2400));
-        if (p < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }, 900);
-    return () => clearTimeout(timeout);
-  }, []);
-
   return (
     <div
       className="relative mx-auto aspect-square w-full max-w-[420px]"
@@ -112,11 +90,11 @@ export function RunwayOrbit() {
       />
 
       <div className="absolute top-1/2 left-1/2 z-[3] -translate-x-1/2 -translate-y-1/2 text-center">
-        <div className="font-heading text-4xl font-bold text-foreground tabular-nums">
-          {count.toLocaleString()}+
+        <div className="font-heading text-3xl font-bold text-foreground">
+          Live
         </div>
         <div className="mt-0.5 text-xs font-semibold text-muted-foreground">
-          founders tracked
+          runway tracking
         </div>
       </div>
 
