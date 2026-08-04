@@ -42,7 +42,7 @@ async function generateAssessment(
     const { object } = await generateObject({
       model: GATEWAY_MODEL,
       schema: aiResultSchema,
-      prompt: `Startup: ${startupName}. Description: ${description}\n\n${qa}\n\nAssess whether this startup idea is worth pursuing based on evidence of customer validation, competition, willingness to pay, unique advantage, and urgency. Be honest, not falsely encouraging. Give a verdict (promising, needs_validation, or high_risk), a 2-3 sentence summary referencing their actual answers, and a checklist of 4-7 concrete next steps, most important first, specific to this startup and its weakest answers.`,
+      prompt: `Startup: ${startupName}. Description: ${description}\n\n${qa}\n\nBased only on the founder's own self-reported answers above (not any external research — you have none), assess how much evidence of customer validation, competition awareness, willingness to pay, unique advantage, and urgency they've actually shown. Be honest, not falsely encouraging, but be clear in your summary that this reflects their own answers, not independent verification. Give a verdict (promising, needs_validation, or high_risk), a 2-3 sentence summary referencing their actual answers, and a checklist of 4-7 concrete next steps, most important first, specific to this startup and its weakest answers.`,
     });
 
     const parsed = aiResultSchema.safeParse(object);

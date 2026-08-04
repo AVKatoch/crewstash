@@ -17,10 +17,10 @@ const STAGES = [
       "Your starting capital and your spend or revenue categories — that's the whole model.",
   },
   {
-    phase: "Day 0 · Get your verdict",
-    title: "A real assessment, not flattery",
+    phase: "Day 0 · Get a starting point",
+    title: "An honest first read, not flattery",
     description:
-      "Crewstash AI rates how validated your idea is and builds you a personalized next-steps checklist.",
+      "Crewstash AI reads your own answers about customers, competition, and pricing, then flags your biggest open risks and builds a next-steps checklist. It's a starting point based on what you tell it — not independent research.",
   },
   {
     phase: "Day 0 · See your number",

@@ -57,6 +57,9 @@ export default async function DashboardPage() {
           {startup.viability_summary && (
             <span>{startup.viability_summary}</span>
           )}
+          <span className="text-xs opacity-70">
+            Based on your own answers, not independent research.
+          </span>
         </div>
       )}
 
