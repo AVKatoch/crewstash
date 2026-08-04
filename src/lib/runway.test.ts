@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyScenarioAdjustments,
+  buildFlatForecast,
   buildForecast,
   computeBurn,
   computeConfidence,
@@ -172,6 +173,24 @@ describe("buildForecast", () => {
     expect(last).toBeDefined();
     if (last) {
       expect(last.conservative).toBeLessThanOrEqual(last.base);
+    }
+  });
+});
+
+describe("buildFlatForecast", () => {
+  it("returns the requested number of months", () => {
+    expect(buildFlatForecast(10_000, 1000, 4)).toHaveLength(4);
+  });
+
+  it("declines by exactly the burn rate each month", () => {
+    const points = buildFlatForecast(10_000, 1000, 3);
+    expect(points.map((p) => p.value)).toEqual([10_000, 9_000, 8_000]);
+  });
+
+  it("never goes below zero", () => {
+    const points = buildFlatForecast(1_000, 5_000, 3);
+    for (const point of points) {
+      expect(point.value).toBeGreaterThanOrEqual(0);
     }
   });
 });

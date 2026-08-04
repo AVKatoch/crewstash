@@ -125,6 +125,29 @@ export function buildForecast(
   return forecast;
 }
 
+/** Single-line cash trajectory at one flat burn rate — used to plot a
+ * saved scenario's own projection, as opposed to buildForecast's fixed
+ * base/conservative/growth spread around the current burn rate. */
+export function buildFlatForecast(
+  cashBalance: number,
+  burn: number,
+  months = 6,
+): { month: string; value: number }[] {
+  const startMonth = new Date().getMonth();
+  const points: { month: string; value: number }[] = [];
+  let value = cashBalance;
+
+  for (let i = 0; i < months; i++) {
+    points.push({
+      month: MONTH_LABELS[(startMonth + i) % 12] ?? "",
+      value: Math.max(0, Math.round(value)),
+    });
+    value -= burn;
+  }
+
+  return points;
+}
+
 export function computeScenarioInsights(
   categories: SpendCategory[],
   cashBalance: number,

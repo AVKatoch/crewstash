@@ -1,6 +1,7 @@
 import { cache } from "react";
 import {
   applyScenarioAdjustments,
+  buildFlatForecast,
   buildForecast,
   computeBurn,
   computeConfidence,
@@ -98,6 +99,7 @@ export const getDashboardData = cache(
           runwayMonths == null || scenarioRunway == null
             ? null
             : scenarioRunway - runwayMonths,
+        forecast: buildFlatForecast(startup.cash_balance, scenarioBurn),
       };
     });
 
