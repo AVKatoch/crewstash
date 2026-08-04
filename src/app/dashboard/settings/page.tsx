@@ -1,4 +1,5 @@
 import { BillingSettings } from "~/components/dashboard/billing-settings";
+import { DangerZone } from "~/components/dashboard/danger-zone";
 import { SettingsForm } from "~/components/dashboard/settings-form";
 import { TeamSettings } from "~/components/dashboard/team-settings";
 import { getAccessibleStartup } from "~/lib/startup";
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
       />
       {role === "owner" && <TeamSettings collaborators={collaborators} />}
       {role === "owner" && <BillingSettings subscription={subscription} />}
+      {role === "owner" && <DangerZone startupName={startup.name} />}
     </div>
   );
 }

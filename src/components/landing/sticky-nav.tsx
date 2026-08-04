@@ -7,7 +7,6 @@ import { cn } from "~/lib/utils";
 
 const NAV_LINKS = [
   { href: "/how-it-works", label: "How it works" },
-  { href: "/#widget", label: "Live demo" },
   { href: "/pricing", label: "Pricing" },
 ];
 
@@ -55,6 +54,12 @@ export function StickyNav() {
         </div>
         <div className="flex items-center gap-3">
           <Link
+            href="/login"
+            className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
+          >
+            Sign in
+          </Link>
+          <Link
             href="/signup"
             className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_8px_24px_-8px_rgba(245,166,35,0.55)] transition-transform hover:-translate-y-px hover:scale-[1.02]"
           >
@@ -98,6 +103,13 @@ export function StickyNav() {
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Sign in
+            </Link>
           </div>
         </div>
       )}
