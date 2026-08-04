@@ -10,7 +10,10 @@
       "!.open-next",
       "!.wrangler",
       "!supabase/.temp",
-      "!supabase/.branches"
+      "!supabase/.branches",
+      "!test-results",
+      "!playwright-report",
+      "!blob-report"
     ]
   },
   "assist": {
