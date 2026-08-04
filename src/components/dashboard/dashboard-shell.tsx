@@ -17,6 +17,8 @@ export function DashboardShell({
   isAdmin,
   role,
   aiPrompts,
+  ownedStartups,
+  activeStartupId,
   children,
 }: {
   startupName: string;
@@ -24,6 +26,8 @@ export function DashboardShell({
   isAdmin?: boolean;
   role?: CollaboratorRole;
   aiPrompts?: string[];
+  ownedStartups?: { id: string; name: string }[];
+  activeStartupId?: string;
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -77,6 +81,8 @@ export function DashboardShell({
           userEmail={userEmail}
           isAdmin={isAdmin}
           role={role}
+          ownedStartups={ownedStartups}
+          activeStartupId={activeStartupId}
           onNavigate={() => setSidebarOpen(false)}
           onOpenTutorial={() => {
             setTutorialOpen(true);

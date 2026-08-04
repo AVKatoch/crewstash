@@ -1,8 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
-import { getUserStartup } from "~/lib/startup";
+import { ACTIVE_STARTUP_COOKIE, getUserStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
 
@@ -47,5 +48,14 @@ export async function resetStartup(
     return { status: "error", message: "Could not reset. Try again." };
   }
 
-  redirect("/onboarding");
+  const cookieStore = await cookies();
+  cookieStore.delete(ACTIVE_STARTUP_COOKIE);
+
+  // Not getUserStartups() — that's request-memoized via React cache() and
+  // would still return the just-deleted row from before this mutation.
+  const { count } = await supabase
+    .from("startups")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", user.id);
+  redirect(count && count > 0 ? "/dashboard" : "/onboarding");
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { switchStartup } from "~/app/dashboard/switch-startup-action";
 import {
   BarsIcon,
   ChartIcon,
@@ -42,6 +43,8 @@ export function SidebarNav({
   userEmail,
   isAdmin,
   role = "owner",
+  ownedStartups,
+  activeStartupId,
   onNavigate,
   onOpenTutorial,
   onOpenFeatureRequest,
@@ -50,11 +53,22 @@ export function SidebarNav({
   userEmail: string;
   isAdmin?: boolean;
   role?: CollaboratorRole;
+  ownedStartups?: { id: string; name: string }[];
+  activeStartupId?: string;
   onNavigate?: () => void;
   onOpenTutorial?: () => void;
   onOpenFeatureRequest?: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleStartupChange(value: string) {
+    if (value === "__new__") {
+      router.push("/onboarding?new=1");
+      return;
+    }
+    await switchStartup(value);
+  }
 
   function linkClass(href: string) {
     const active = pathname === href;
@@ -133,19 +147,36 @@ export function SidebarNav({
         </button>
       </nav>
       <div className="border-t border-border p-3">
-        <div
-          className="mb-2 flex items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2"
-          title={startupName}
-        >
-          <span className="truncate text-xs text-muted-foreground">
-            {startupName}
-          </span>
-          {role !== "owner" && (
-            <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">
-              {ROLE_LABELS[role]}
+        {role === "owner" && ownedStartups && ownedStartups.length > 0 ? (
+          <select
+            value={activeStartupId}
+            onChange={(e) => handleStartupChange(e.target.value)}
+            title={startupName}
+            aria-label="Switch startup"
+            className="mb-2 w-full truncate rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {ownedStartups.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+            <option value="__new__">+ New startup</option>
+          </select>
+        ) : (
+          <div
+            className="mb-2 flex items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2"
+            title={startupName}
+          >
+            <span className="truncate text-xs text-muted-foreground">
+              {startupName}
             </span>
-          )}
-        </div>
+            {role !== "owner" && (
+              <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">
+                {ROLE_LABELS[role]}
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 px-1">
           <span
             className="truncate text-xs text-muted-foreground"

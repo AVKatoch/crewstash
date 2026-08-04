@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { cache } from "react";
 import { createClient } from "~/lib/supabase/server";
 
@@ -24,15 +25,44 @@ export interface Startup {
 
 export type CollaboratorRole = "owner" | "viewer" | "editor";
 
-export const getUserStartup = cache(
-  async (userId: string): Promise<Startup | null> => {
+export const ACTIVE_STARTUP_COOKIE = "active_startup_id";
+
+export async function setActiveStartupCookie(startupId: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_STARTUP_COOKIE, startupId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}
+
+/** Every startup this user owns, oldest first. A user can own more than
+ * one — this is the source of truth for the startup switcher. */
+export const getUserStartups = cache(
+  async (userId: string): Promise<Startup[]> => {
     const supabase = await createClient();
     const { data } = await supabase
       .from("startups")
       .select("*")
       .eq("owner_id", userId)
-      .maybeSingle();
-    return data;
+      .order("created_at", { ascending: true });
+    return data ?? [];
+  },
+);
+
+/** The user's *active* owned startup — whichever the active-startup cookie
+ * points to, or the first one if unset/stale. Kept as a single-result
+ * lookup (same shape as before multi-startup support existed) so every
+ * existing call site that expects "the" startup keeps working unchanged. */
+export const getUserStartup = cache(
+  async (userId: string): Promise<Startup | null> => {
+    const startups = await getUserStartups(userId);
+    if (startups.length === 0) return null;
+
+    const cookieStore = await cookies();
+    const activeId = cookieStore.get(ACTIVE_STARTUP_COOKIE)?.value;
+    return startups.find((s) => s.id === activeId) ?? startups[0] ?? null;
   },
 );
 
@@ -51,12 +81,13 @@ export const getAccessibleStartup = cache(
     if (owned) return { startup: owned, role: "owner" };
 
     const supabase = await createClient();
-    const { data: invite } = await supabase
+    const { data: invites } = await supabase
       .from("startup_collaborators")
       .select("id, startup_id, role, user_id")
       .or(`user_id.eq.${userId}${email ? `,invited_email.eq.${email}` : ""}`)
-      .maybeSingle();
+      .limit(1);
 
+    const invite = invites?.[0];
     if (!invite) return null;
 
     if (!invite.user_id) {

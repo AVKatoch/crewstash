@@ -3,12 +3,17 @@ import { OnboardingForm } from "~/components/onboarding/onboarding-form";
 import { getUserStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ new?: string }>;
+}) {
   const user = await getUser();
   if (!user) redirect("/login");
 
+  const { new: creatingNew } = await searchParams;
   const startup = await getUserStartup(user.id);
-  if (startup) redirect("/onboarding/assessment");
+  if (startup && !creatingNew) redirect("/onboarding/assessment");
 
   return (
     <div className="flex flex-col gap-6 p-6">

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { DashboardShell } from "~/components/dashboard/dashboard-shell";
-import { getAccessibleStartup, getUserStartup } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 
 const ONBOARDING_PROMPTS = [
@@ -9,6 +8,10 @@ const ONBOARDING_PROMPTS = [
   "How much capital should I start with?",
 ];
 
+// Startup-based redirects live in page.tsx / assessment/page.tsx instead of
+// here — this layout can't see searchParams, and the "+ New startup" flow
+// needs a page-level ?new=1 escape hatch from the usual "already onboarded"
+// redirect that a layout-level check couldn't honor.
 export default async function OnboardingLayout({
   children,
 }: {
@@ -16,14 +19,6 @@ export default async function OnboardingLayout({
 }) {
   const user = await getUser();
   if (!user) redirect("/login");
-
-  const startup = await getUserStartup(user.id);
-  if (startup?.viability_verdict) redirect("/dashboard");
-
-  if (!startup) {
-    const access = await getAccessibleStartup(user.id, user.email);
-    if (access) redirect("/dashboard"); // invited as a collaborator, not an owner
-  }
 
   return (
     <DashboardShell

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkRateLimit, RATE_LIMITS } from "~/lib/rate-limit";
+import { setActiveStartupCookie } from "~/lib/startup";
 import { getUser } from "~/lib/supabase/auth";
 import { createClient } from "~/lib/supabase/server";
 import { money } from "~/lib/validation";
@@ -81,28 +82,11 @@ export async function createStartup(
     .select("id")
     .single();
 
-  const isFreshInsert = !startupError;
-
-  // 23505 = unique_violation — a startup already exists for this user (e.g.
-  // a double submit); fall through and use the existing row instead of
-  // erroring.
-  if (startupError && startupError.code !== "23505") {
+  if (startupError || !startup) {
     return { status: "error", message: "Something went wrong. Try again." };
   }
 
-  let startupId = startup?.id;
-  if (!startupId) {
-    const { data: existing } = await supabase
-      .from("startups")
-      .select("id")
-      .eq("owner_id", user.id)
-      .single();
-    startupId = existing?.id;
-  }
-
-  if (!startupId) {
-    return { status: "error", message: "Something went wrong. Try again." };
-  }
+  const startupId = startup.id;
 
   if (categories.length > 0) {
     const { error: categoriesError } = await supabase
@@ -117,9 +101,7 @@ export async function createStartup(
         })),
       );
 
-    // Only safe to compensate when THIS request created the startup row —
-    // otherwise we'd delete a startup that already existed before this call.
-    if (categoriesError && isFreshInsert) {
+    if (categoriesError) {
       await supabase.from("startups").delete().eq("id", startupId);
       return { status: "error", message: "Something went wrong. Try again." };
     }
@@ -137,6 +119,10 @@ export async function createStartup(
       cash_balance: cashBalance,
     }),
   ]);
+
+  // Make the newly created startup the active one — matters once a user
+  // owns more than one, so they land on the startup they just made.
+  await setActiveStartupCookie(startupId);
 
   redirect("/onboarding/assessment");
 }
