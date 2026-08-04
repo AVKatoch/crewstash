@@ -13,7 +13,14 @@ const PRO_FEATURES = [
   "Everything in Free",
   "Multi-scenario forecasting",
   "Investor-ready exports",
-  "Deeper AI analysis",
+  "AI market research with live web search",
+];
+
+const ENTERPRISE_FEATURES = [
+  "Everything in Pro",
+  "Multiple startups or teams",
+  "SSO and custom roles",
+  "Dedicated support",
 ];
 
 function Check() {
@@ -38,7 +45,7 @@ export default function PricingPage() {
     <div className="isolate min-h-screen bg-background text-foreground">
       <StickyNav />
       <main className="px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-[900px]">
+        <div className="mx-auto max-w-[1080px]">
           <p className="mb-3 text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Pricing
           </p>
@@ -50,7 +57,7 @@ export default function PricingPage() {
             Upgrade to Pro anytime for deeper forecasting and analysis.
           </p>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col rounded-2xl border border-border bg-card p-8">
               <div className="mb-1 flex items-baseline gap-2">
                 <span className="text-4xl font-extrabold tracking-tight">
@@ -112,6 +119,34 @@ export default function PricingPage() {
                   Upgrade to Pro
                 </button>
               </form>
+            </div>
+
+            <div className="flex flex-col rounded-2xl border border-border bg-card p-8">
+              <div className="mb-1 flex items-baseline gap-2">
+                <span className="text-4xl font-extrabold tracking-tight">
+                  Custom
+                </span>
+              </div>
+              <p className="mb-6 text-sm text-muted-foreground">
+                For teams running more than one startup.
+              </p>
+              <ul className="mb-6 flex flex-1 flex-col gap-2.5">
+                {ENTERPRISE_FEATURES.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 text-sm text-foreground"
+                  >
+                    <Check />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="mailto:hello@trycrewstash.com?subject=Crewstash%20Enterprise"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-6 text-sm font-semibold text-foreground transition-transform hover:-translate-y-px hover:bg-accent"
+              >
+                Contact us
+              </a>
             </div>
           </div>
 

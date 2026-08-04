@@ -3,6 +3,7 @@ import {
   confirmCheckout,
   startCheckout,
 } from "~/app/dashboard/advanced/upgrade-action";
+import { MarketResearch } from "~/components/dashboard/market-research";
 import { Button } from "~/components/ui/button";
 import { getSubscription, isPro } from "~/lib/subscription";
 import { getUser } from "~/lib/supabase/auth";
@@ -10,7 +11,7 @@ import { getUser } from "~/lib/supabase/auth";
 const PRO_FEATURES = [
   "Multi-scenario forecasting",
   "Investor-ready exports",
-  "Deeper AI analysis",
+  "AI market research with live web search",
 ];
 
 export default async function AdvancedFeaturesPage({
@@ -49,6 +50,7 @@ export default async function AdvancedFeaturesPage({
             </li>
           ))}
         </ul>
+        <MarketResearch />
       </div>
     );
   }
@@ -61,8 +63,8 @@ export default async function AdvancedFeaturesPage({
         </h1>
         <p className="max-w-sm text-sm text-muted-foreground">
           Advanced features like multi-scenario forecasting, investor-ready
-          exports, and deeper AI analysis are available on Crewstash Pro —
-          $12/month.
+          exports, and AI market research with live web search are available on
+          Crewstash Pro — $12/month.
         </p>
       </div>
       {params.checkout === "cancel" && (
