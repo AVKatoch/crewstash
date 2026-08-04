@@ -10,9 +10,12 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "preinstall": "npx only-allow pnpm",
+    "check:migrations": "node scripts/check-migrations.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "precf:deploy": "pnpm check:migrations",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
@@ -36,6 +39,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.8",
     "@opennextjs/cloudflare": "^1.20.1",
+    "@playwright/test": "^1.62.1",
     "@radix-ui/react-slot": "^1.3.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
