@@ -1,54 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cn } from "~/lib/utils";
 
+/** Renders the full headline immediately (a fast fade-in, not a
+ * letter-by-letter type animation) — the value prop is the most important
+ * thing on the page and shouldn't make visitors wait ~2s to read it. */
 export function TypewriterHeading({
   text,
-  splitAt,
   className,
-  speedMs = 28,
-  startDelayMs = 300,
   onDone,
 }: {
   text: string;
-  splitAt: number;
   className?: string;
-  speedMs?: number;
-  startDelayMs?: number;
   onDone?: () => void;
 }) {
-  const [count, setCount] = useState(0);
-  const [done, setDone] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once on mount by design
   useEffect(() => {
-    let i = 0;
-    let interval: ReturnType<typeof setInterval>;
-    const start = setTimeout(() => {
-      interval = setInterval(() => {
-        i++;
-        setCount(i);
-        if (i >= text.length) {
-          clearInterval(interval);
-          setDone(true);
-          onDone?.();
-        }
-      }, speedMs);
-    }, startDelayMs);
-    return () => {
-      clearTimeout(start);
-      clearInterval(interval);
-    };
+    const id = requestAnimationFrame(() => {
+      setVisible(true);
+      onDone?.();
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
-  const early = text.slice(0, Math.min(count, splitAt));
-  const late = count > splitAt ? text.slice(splitAt, count) : "";
-
   return (
-    <h1 className={className} aria-label={text}>
-      <span className="text-foreground">{early}</span>
-      <span className="text-muted-foreground">{late}</span>
-      {!done && <span className="typewriter-cursor" aria-hidden="true" />}
+    <h1
+      className={cn(className, "opacity-0", visible && "animate-fade-up")}
+      style={{ animationDelay: "0s" }}
+    >
+      {text}
     </h1>
   );
 }

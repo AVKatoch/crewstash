@@ -7,7 +7,6 @@ import { cn } from "~/lib/utils";
 
 const HEADLINE =
   "See exactly how long your startup's cash will last, before it runs out.";
-const SPLIT_AT = 42;
 
 const STATS = [
   {
@@ -49,7 +48,6 @@ export function HeroCopy() {
       </p>
       <TypewriterHeading
         text={HEADLINE}
-        splitAt={SPLIT_AT}
         onDone={() => setRevealed(true)}
         className="mb-5 min-h-[9.5rem] max-w-[18ch] text-[clamp(2.1rem,3.6vw,3rem)] leading-[1.08] font-bold tracking-tight text-balance sm:min-h-[7rem]"
       />

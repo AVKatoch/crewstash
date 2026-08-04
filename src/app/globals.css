@@ -214,19 +214,6 @@
   animation: pulse-ring 2.6s ease-in-out infinite;
 }
 
-@keyframes blink-cursor {
-  50% {
-    opacity: 0;
-  }
-}
-.typewriter-cursor {
-  display: inline-block;
-  width: 3px;
-  margin-left: 2px;
-  background: var(--color-primary);
-  animation: blink-cursor 0.85s step-end infinite;
-}
-
 @keyframes drift-a {
   0%,
   100% {
@@ -256,7 +243,6 @@
   .border-glow::before,
   .orbit-ring,
   .orbit-avatar,
-  .typewriter-cursor,
   .drift-a,
   .drift-b {
     animation: none !important;
