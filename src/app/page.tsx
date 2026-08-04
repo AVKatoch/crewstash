@@ -6,12 +6,25 @@ import { RunwayOrbit } from "~/components/landing/runway-orbit";
 import { StickyNav } from "~/components/landing/sticky-nav";
 import { Logo } from "~/components/logo";
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Crewstash",
+  url: "https://trycrewstash.com",
+  description: "Know your startup's cash runway before it runs out.",
+};
+
 export default function Home() {
   return (
     <div
       id="top"
       className="isolate min-h-screen overflow-x-hidden bg-background text-foreground"
     >
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, hardcoded JSON-LD with no user input
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       <div
         aria-hidden="true"
         className="drift-a pointer-events-none fixed top-[-10%] right-[4%] -z-10 size-[520px] rounded-full blur-[70px] [background:radial-gradient(circle,rgba(245,166,35,0.13),transparent_70%)]"
